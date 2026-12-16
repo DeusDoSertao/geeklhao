@@ -6,10 +6,232 @@
 <meta name="robots" content="noindex, nofollow">
 <title>painel · geeklhão</title>
 <link rel="icon" href="/mascote.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700;900&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--w:#fff;--p:#c864f4;--b:#212ba6;--v:#a624e0;--ink:#151a5c;--mute:#5d5f86;--soft:#f6efff;--red:#b3261e}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--soft);color:var(--ink);font:16px/1.5 "Space Grotesk",system-ui,sans-serif}
+h1,h2{font-family:Unbounded,"Arial Black",sans-serif;margin:0;line-height:1.1;letter-spacing:-.02em}
+.top{background:var(--b);color:var(--w)}
+.top .in{max-width:980px;margin:0 auto;padding:14px 16px;display:flex;align-items:center;gap:12px;justify-content:space-between}
+.top a{color:var(--w);text-decoration:none;display:flex;align-items:center;gap:10px;font:900 22px Unbounded,sans-serif}
+.top a b{color:var(--p)}
+.top img{width:36px}
+.top small{font:500 14px "Space Grotesk",sans-serif;opacity:.85;overflow-wrap:anywhere}
+.wrap{max-width:980px;margin:0 auto;padding:24px 16px 120px}
+.box{background:var(--w);border-radius:8px;padding:20px;margin-bottom:16px;border:2px solid #e6dcf7}
+.login{max-width:420px;margin:40px auto}
+label{display:block;font-weight:700;font-size:14px;margin:14px 0 6px}
+label small{font-weight:500;color:var(--mute)}
+input,select,textarea{width:100%;font:inherit;color:inherit;padding:11px 12px;border:2px solid #d7cbee;border-radius:6px;background:var(--w)}
+textarea{min-height:110px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:3px solid var(--p);outline-offset:0;border-color:var(--v)}
+button{font:700 15px "Space Grotesk",sans-serif;border-radius:99px;padding:10px 18px;min-height:44px;cursor:pointer;border:2px solid var(--ink);background:var(--w);color:var(--ink)}
+button.pri{background:var(--b);border-color:var(--b);color:var(--w)}
+button.del{border-color:var(--red);color:var(--red)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.link{border:0;background:none;padding:6px 0;min-height:0;color:var(--v);text-decoration:underline}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.tabs{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.tabs button[aria-pressed=true]{background:var(--p);border-color:var(--p);color:var(--w)}
+.item{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px 0;border-top:2px solid var(--soft)}
+.item:first-child{border-top:0}
+.item .t{font-weight:700}
+.item .m{font-size:13px;color:var(--mute)}
+.pill{display:inline-block;background:var(--b);color:var(--w);font:700 12px/1 "Space Grotesk",sans-serif;padding:5px 10px;border-radius:99px;margin-right:6px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.fonte,.ag{display:grid;grid-template-columns:1fr 1.6fr auto;gap:8px;margin-bottom:8px;align-items:center}
+.ag{grid-template-columns:1fr 1.4fr 1.4fr auto}
+.prev{width:100%;max-width:320px;aspect-ratio:16/10;object-fit:cover;border-radius:6px;background:var(--p);margin-top:8px;display:block}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--w);border-top:2px solid var(--ink);padding:12px 16px}
+.bar .in{max-width:980px;margin:0 auto;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.msg{font-weight:700}
+.msg.erro{color:var(--red)}
+.msg.ok{color:#1e6b34}
+.hide{display:none!important}
+@media(max-width:640px){.grid2{grid-template-columns:1fr}.fonte,.ag{grid-template-columns:1fr}.item{flex-wrap:wrap}}
+</style>
 </head>
 <body>
-<!-- Painel de edição do geeklhão (Sveltia CMS). Só entra quem tem um token do GitHub com acesso ao repositório geeklhao.
-     Nenhuma senha fica guardada aqui: o token fica só no navegador de quem entrou. -->
-<script src="https://unpkg.com/@sveltia/cms/dist/sveltia-cms.js"></script>
+<header class="top"><div class="in"><a href="/"><img src="/mascote.png" alt="">geek<b>lhão</b></a><small id="quem">painel</small></div></header>
+
+<div class="wrap">
+  <section id="v-config" class="box login hide"><h2>painel ainda não configurado</h2><p>Falta pôr o endereço do Supabase neste arquivo.</p></section>
+
+  <section id="v-login" class="box login hide">
+    <h2>entrar</h2>
+    <form id="f-login">
+      <label for="email">e-mail</label><input id="email" type="email" autocomplete="username" required>
+      <label for="senha">senha</label><input id="senha" type="password" autocomplete="current-password" required>
+      <p class="row" style="margin-top:18px"><button class="pri" type="submit">entrar</button><button class="link" type="button" id="esqueci">esqueci a senha</button></p>
+      <p class="msg" id="m-login" role="status"></p>
+    </form>
+  </section>
+
+  <section id="v-nova" class="box login hide">
+    <h2>nova senha</h2>
+    <form id="f-nova">
+      <label for="nova">nova senha <small>(pelo menos 10 caracteres)</small></label><input id="nova" type="password" autocomplete="new-password" minlength="10" required>
+      <p style="margin-top:18px"><button class="pri" type="submit">salvar senha</button></p>
+      <p class="msg" id="m-nova" role="status"></p>
+    </form>
+  </section>
+
+  <section id="v-painel" class="hide">
+    <div class="tabs" id="tabs">
+      <button type="button" data-v="materias" aria-pressed="true">matérias</button>
+      <button type="button" data-v="agenda" aria-pressed="false">agenda</button>
+      <button type="button" data-v="metricas" aria-pressed="false">métricas</button>
+      <button type="button" id="sair" style="margin-left:auto">sair</button>
+    </div>
+
+    <div id="t-materias">
+      <div class="box"><div class="row" style="justify-content:space-between"><h2>matérias</h2><button class="pri" type="button" id="nova-mat">+ nova matéria</button></div><div id="lista" style="margin-top:12px"></div></div>
+      <div class="box hide" id="editor"></div>
+    </div>
+
+    <div id="t-agenda" class="hide"><div class="box"><h2>agenda</h2><p style="color:var(--mute)">Em ordem de data. Ex.: "20 dez", "GeekShow Legends", "Terra SP, São Paulo".</p><div id="agenda"></div><button type="button" id="add-ag">+ evento</button></div></div>
+
+    <div id="t-metricas" class="hide"><div class="box"><h2>métricas</h2><p id="metr"></p></div></div>
+  </section>
+</div>
+
+<div class="bar hide" id="bar"><div class="in"><span class="msg" id="m-salvar" role="status"></span><button class="pri" type="button" id="publicar" disabled>publicar mudanças</button></div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+// ===== configuração (estes valores são públicos, não são senha) =====
+const SUPABASE_URL = '';   // Project URL do Supabase, ex.: https://abcd.supabase.co
+const SUPABASE_KEY = '';   // chave pública (anon / publishable) do Supabase
+const METRICAS_URL = '';   // link do painel do GoatCounter, quando existir
+// ====================================================================
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const show=(...ids)=>{for(const v of ['v-config','v-login','v-nova','v-painel'])$(v).classList.toggle('hide',!ids.includes(v));$('bar').classList.toggle('hide',!ids.includes('v-painel'))};
+const msg=(id,t,tipo)=>{const e=$(id);e.textContent=t||'';e.className='msg'+(tipo?' '+tipo:'')};
+const TAGS=['rap geek','show','evento','anime','números','lançamento'];
+if(!SUPABASE_URL||!SUPABASE_KEY||!window.supabase){show('v-config')}else{
+const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+let dados=null,sha=null,sujo=false;
+
+const agora=()=>{const p=Object.fromEntries(new Intl.DateTimeFormat('pt-BR',{timeZone:'America/Sao_Paulo',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).map(x=>[x.type,x.value]));return `${p.day}/${p.month}/${p.year} ${Number(p.hour)}h`};
+const slug=t=>String(t).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,70);
+const marcar=()=>{sujo=true;$('publicar').disabled=false;msg('m-salvar','tem mudança sem publicar')};
+addEventListener('beforeunload',e=>{if(sujo){e.preventDefault();e.returnValue=''}});
+
+async function chamar(corpo){
+  const {data:{session}}=await sb.auth.getSession();
+  if(!session)throw new Error('sua sessão acabou, entre de novo');
+  const r=await fetch(SUPABASE_URL+'/functions/v1/painel',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+session.access_token,'apikey':SUPABASE_KEY},body:JSON.stringify(corpo)});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(j.erro||('erro '+r.status));
+  return j;
+}
+
+async function carregar(){
+  msg('m-salvar','carregando…');
+  try{const j=await chamar({acao:'ler'});dados=j.dados;sha=j.sha;sujo=false;$('publicar').disabled=true;msg('m-salvar','');lista();agenda();metricas()}
+  catch(e){msg('m-salvar',e.message,'erro')}
+}
+
+function lista(){
+  $('lista').innerHTML=dados.noticias.map((n,i)=>`<div class="item"><div><div class="t">${esc(n.t)||'(sem título)'}</div><div class="m"><span class="pill">${esc(n.tag)}</span>${esc(n.pub)}</div></div><div class="row"><button type="button" data-ed="${i}">editar</button><button type="button" class="del" data-del="${i}">apagar</button></div></div>`).join('')||'<p>Nenhuma matéria.</p>';
+}
+$('lista').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.ed!==undefined)editar(Number(b.dataset.ed));
+  if(b.dataset.del!==undefined){const i=Number(b.dataset.del);if(confirm(`Apagar "${dados.noticias[i].t}"?`)){dados.noticias.splice(i,1);$('editor').classList.add('hide');lista();marcar()}}
+});
+$('nova-mat').addEventListener('click',()=>{if(!dados)return;dados.noticias.unshift({id:'',t:'',tag:'rap geek',pub:agora(),d:'',p:'',c:[],img:'',cr:'',big:'',s:[{nome:'',link:''}],_auto:true});lista();editar(0);marcar()});
+
+const fonte=s=>`<div class="fonte"><input class="fn" placeholder="nome (ex.: JBox)" value="${esc(s.nome)}"><input class="fl" placeholder="https://…" value="${esc(s.link)}"><button type="button" class="del" data-rm>tirar</button></div>`;
+function editar(i){
+  const n=dados.noticias[i];const ed=$('editor');ed.classList.remove('hide');
+  ed.innerHTML=`<h2>editar matéria</h2>
+  <label for="e-t">título <small>(caixa baixa)</small></label><input id="e-t" value="${esc(n.t)}">
+  <label for="e-id">endereço <small>(geeklhao.com.br/materia/…)</small></label><input id="e-id" value="${esc(n.id)}">
+  <div class="grid2"><div><label for="e-tag">assunto</label><select id="e-tag">${TAGS.map(t=>`<option${t===n.tag?' selected':''}>${esc(t)}</option>`).join('')}</select></div>
+  <div><label for="e-pub">publicada em <small>(16/12/2026 18h)</small></label><input id="e-pub" value="${esc(n.pub)}"></div>
+  <div><label for="e-d">data da fonte <small>(DD/MM/AAAA)</small></label><input id="e-d" value="${esc(n.d)}"></div>
+  <div><label for="e-big">destaque na foto <small>(opcional)</small></label><input id="e-big" value="${esc(n.big)}"></div></div>
+  <label for="e-p">resumo <small>(2 a 4 frases)</small></label><textarea id="e-p">${esc(n.p)}</textarea>
+  <label for="e-c">matéria completa <small>(uma linha em branco entre parágrafos)</small></label><textarea id="e-c" style="min-height:180px">${esc((n.c||[]).join('\n\n'))}</textarea>
+  <label for="e-img">foto <small>(link da imagem da fonte, ou envie um arquivo)</small></label><input id="e-img" value="${esc(n.img)}">
+  <p class="row"><input id="e-up" type="file" accept="image/jpeg,image/png,image/webp" style="width:auto"><span class="msg" id="m-up"></span></p>
+  <img class="prev${n.img?'':' hide'}" id="e-prev" src="${esc(n.img)}" alt="" referrerpolicy="no-referrer">
+  <label for="e-cr">crédito da foto</label><input id="e-cr" value="${esc(n.cr)}">
+  <label>fontes</label><div id="e-s">${(n.s||[]).map(fonte).join('')}</div><button type="button" id="add-s">+ fonte</button>
+  <p class="row" style="margin-top:18px"><button type="button" id="fechar">fechar</button></p>`;
+  const sync=()=>{n.t=$('e-t').value;n.tag=$('e-tag').value;n.pub=$('e-pub').value.trim();n.d=$('e-d').value.trim();n.big=$('e-big').value.trim();n.p=$('e-p').value;
+    n.c=$('e-c').value.split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean);n.img=$('e-img').value.trim();n.cr=$('e-cr').value;
+    n.s=[...$('e-s').children].map(r=>({nome:r.querySelector('.fn').value.trim(),link:r.querySelector('.fl').value.trim()})).filter(x=>x.nome||x.link);
+    if(n._auto){n.id=slug(n.t);$('e-id').value=n.id}marcar();lista()};
+  ed.oninput=e=>{if(e.target.id==='e-id'){n.id=e.target.value.trim();n._auto=false}if(e.target.id==='e-img'){$('e-prev').src=e.target.value;$('e-prev').classList.toggle('hide',!e.target.value)}if(e.target.type!=='file')sync()};
+  ed.onchange=e=>{if(e.target.tagName==='SELECT')sync()};
+  $('add-s').onclick=()=>{$('e-s').insertAdjacentHTML('beforeend',fonte({nome:'',link:''}))};
+  $('e-s').onclick=e=>{if(e.target.dataset.rm!==undefined){e.target.closest('.fonte').remove();sync()}};
+  $('fechar').onclick=()=>{ed.classList.add('hide')};
+  $('e-up').onchange=async e=>{
+    const f=e.target.files[0];if(!f)return;
+    if(f.size>4e6){msg('m-up','foto grande demais (máximo 4 MB)','erro');return}
+    msg('m-up','enviando…');
+    try{const b64=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=no;r.readAsDataURL(f)});
+      const j=await chamar({acao:'foto',nome:f.name,base64:b64});
+      $('e-img').value=j.caminho;$('e-prev').src=URL.createObjectURL(f);$('e-prev').classList.remove('hide');sync();msg('m-up','foto enviada','ok')}
+    catch(err){msg('m-up',err.message,'erro')}
+  };
+  ed.scrollIntoView({behavior:'smooth'});
+}
+
+function agenda(){
+  $('agenda').innerHTML=dados.agenda.map((a,i)=>`<div class="ag" data-i="${i}"><input class="aq" placeholder="quando" value="${esc(a.quando)}"><input class="an" placeholder="evento" value="${esc(a.nome)}"><input class="ao" placeholder="local" value="${esc(a.onde)}"><button type="button" class="del" data-rm>tirar</button></div>`).join('');
+}
+$('agenda').addEventListener('input',e=>{const r=e.target.closest('.ag');const a=dados.agenda[Number(r.dataset.i)];a.quando=r.querySelector('.aq').value;a.nome=r.querySelector('.an').value;a.onde=r.querySelector('.ao').value;marcar()});
+$('agenda').addEventListener('click',e=>{if(e.target.dataset.rm!==undefined){dados.agenda.splice(Number(e.target.closest('.ag').dataset.i),1);agenda();marcar()}});
+$('add-ag').onclick=()=>{if(!dados)return;dados.agenda.push({quando:'',nome:'',onde:''});agenda()};
+
+function metricas(){$('metr').innerHTML=METRICAS_URL?`As visitas do site ficam no GoatCounter: <a href="${esc(METRICAS_URL)}" target="_blank" rel="noopener">abrir as métricas</a>.`:'As métricas aparecem aqui assim que o GoatCounter for ligado.'}
+
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(!b)return;for(const x of $('tabs').querySelectorAll('[data-v]')){x.setAttribute('aria-pressed',x===b);$('t-'+x.dataset.v).classList.toggle('hide',x!==b)}});
+
+$('publicar').onclick=async()=>{
+  const envio={noticias:dados.noticias.map(({_auto,...n})=>n),agenda:dados.agenda.filter(a=>a.quando||a.nome)};
+  $('publicar').disabled=true;msg('m-salvar','publicando…');
+  try{const j=await chamar({acao:'salvar',dados:envio,sha});sha=j.sha;sujo=false;msg('m-salvar','publicado. O site atualiza em 1 a 2 minutos.','ok')}
+  catch(e){$('publicar').disabled=false;msg('m-salvar',e.message,'erro')}
+};
+
+$('f-login').onsubmit=async e=>{
+  e.preventDefault();msg('m-login','entrando…');
+  const {error}=await sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('senha').value});
+  if(error){msg('m-login','e-mail ou senha errados','erro');return}
+  $('senha').value='';msg('m-login','');
+};
+$('esqueci').onclick=async()=>{
+  const email=$('email').value.trim();if(!email){msg('m-login','escreva seu e-mail primeiro','erro');return}
+  await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+'/admin/'});
+  msg('m-login','se esse e-mail for do painel, chega um link pra trocar a senha.','ok');
+};
+let recuperando=false;
+$('f-nova').onsubmit=async e=>{
+  e.preventDefault();const {error}=await sb.auth.updateUser({password:$('nova').value});
+  if(error){msg('m-nova','não deu pra trocar a senha: '+error.message,'erro');return}
+  $('nova').value='';msg('m-nova','senha trocada','ok');recuperando=false;setTimeout(entrar,800);
+};
+$('sair').onclick=async()=>{if(sujo&&!confirm('Tem mudança sem publicar. Sair mesmo assim?'))return;sujo=false;await sb.auth.signOut()};
+
+function entrar(){sb.auth.getSession().then(({data:{session}})=>{if(!session){show('v-login');return}$('quem').textContent=session.user.email;show('v-painel');if(!dados)carregar()})}
+sb.auth.onAuthStateChange((ev,session)=>{
+  if(ev==='PASSWORD_RECOVERY'){recuperando=true;show('v-nova');return}
+  if(recuperando)return;
+  if(!session){dados=null;$('quem').textContent='painel';show('v-login');return}
+  if(ev==='SIGNED_IN'||ev==='INITIAL_SESSION')setTimeout(entrar,0);
+});
+}
+}
+</script>
 </body>
 </html>
