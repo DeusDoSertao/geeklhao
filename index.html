@@ -35,9 +35,14 @@ img{display:block;max-width:100%}
 button:focus-visible,a:focus-visible{outline:3px solid var(--v);outline-offset:2px}
 .hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0;padding-block:28px 48px}
 .pic{position:relative;background:var(--p);aspect-ratio:4/5;overflow:hidden;border-radius:4px}
-.pic img.photo{width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(1.15);mix-blend-mode:multiply}
+.pic img.photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .pic .mas{position:absolute;inset:12% 14% 0;width:72%;height:auto;margin:auto auto 0}
-.pic .big{position:absolute;left:6%;top:6%;font:900 clamp(56px,10vw,120px)/.8 Unbounded,sans-serif;color:var(--w);letter-spacing:-.05em}
+.pic .big{position:absolute;left:0;bottom:0;background:var(--p);color:var(--w);font:900 clamp(30px,5vw,64px)/.9 Unbounded,sans-serif;letter-spacing:-.04em;padding:.22em .32em .18em;border-top-right-radius:4px}
+.pic.noimg .big{background:none;bottom:auto;top:4%;left:3%;font-size:clamp(56px,10vw,120px)}
+a.card,a.lead{text-decoration:none;color:inherit}
+a.card:hover h3,a.lead:hover h1{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:4px}
+.more{font:700 14px "Space Grotesk",sans-serif;color:var(--v)}
+.hero .wrap>a.lead{display:contents}
 .copy{padding:clamp(20px,4vw,48px);display:flex;flex-direction:column;justify-content:flex-end;gap:18px;background:var(--soft);border-radius:4px}
 .tag{display:inline-block;align-self:flex-start;background:var(--b);color:var(--w);font:700 13px/1 "Space Grotesk",sans-serif;padding:7px 12px;border-radius:99px}
 .meta{font-size:14px;color:var(--mute)}
@@ -52,7 +57,8 @@ main .wrap{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:48
 .card{display:flex;flex-direction:column;gap:12px}
 .card .pic{aspect-ratio:16/10}
 .card .pic .mas{inset:18% 30% 0;width:40%}
-.card .pic .big{font-size:clamp(34px,4.5vw,52px)}
+.card .pic .big{font-size:clamp(22px,3vw,34px)}
+.card .pic.noimg .big{font-size:clamp(34px,4.5vw,52px)}
 .card h3{font-size:21px;font-weight:700;color:var(--ink)}
 .card p{margin:0;font-size:16px}
 .empty{color:var(--mute)}
@@ -72,6 +78,21 @@ footer{background:var(--p);color:var(--w)}
 footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px;padding-block:28px}
 footer .word{color:var(--w);font-size:clamp(40px,8vw,88px)}
 footer .word b{color:var(--b)}
+#materia{display:none}
+body.lendo .hero,body.lendo main,body.lendo .bar{display:none}
+body.lendo #materia{display:block}
+#materia .wrap{max-width:860px;padding-block:24px 64px}
+.back{display:inline-flex;align-items:center;min-height:44px;font:700 15px "Space Grotesk",sans-serif;color:var(--b);text-decoration:none;border:2px solid var(--ink);border-radius:99px;padding:6px 18px;margin-bottom:24px}
+#materia h1{font-size:clamp(32px,5.4vw,60px);font-weight:900;color:var(--b);margin:14px 0 22px}
+#materia .pic{aspect-ratio:16/10;margin:0}
+#materia figure{margin:0 0 8px}
+#materia figcaption{font-size:13px;color:var(--mute);margin-top:8px}
+#materia .lede{font-size:21px;line-height:1.5;font-weight:500;margin:26px 0 0}
+#materia .body p{margin:18px 0 0}
+#materia .src{margin-top:28px;padding-top:16px;border-top:2px solid var(--soft)}
+#materia .rel{margin-top:56px}
+#materia .rel .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:900px){#materia .rel .grid{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:900px){.hero .wrap,main .wrap{grid-template-columns:minmax(0,1fr)}.hero .pic{aspect-ratio:1/1}}
 @media(max-width:600px){.grid{grid-template-columns:minmax(0,1fr)}.side{text-align:start}.brand img{width:48px}}
 @media(prefers-reduced-motion:reduce){.tick span{animation:none;padding-left:20px}}
@@ -81,13 +102,15 @@ footer .word b{color:var(--b)}
 <div class="tick"><span id="tape"></span></div>
 
 <header class="mast"><div class="wrap">
-  <a class="brand" href="#topo" id="topo" aria-label="geeklhão, início"><img src="mascote.png" alt="mascote do geeklhão"><span class="word">geek<b>lhão</b></span></a>
+  <a class="brand" href="#" id="topo" aria-label="geeklhão, início"><img src="mascote.png" alt="mascote do geeklhão"><span class="word">geek<b>lhão</b></span></a>
   <div class="side"><strong id="hoje"></strong>notícia curta da cena geek</div>
 </div></header>
 
 <nav class="bar" aria-label="assuntos"><div class="wrap" id="filtros"></div></nav>
 
 <section class="hero" aria-label="destaque"><div class="wrap" id="hero"></div></section>
+
+<section id="materia" aria-live="polite"><div class="wrap" id="mat"></div></section>
 
 <main><div class="wrap">
   <section id="noticias" aria-label="últimas matérias">
@@ -107,18 +130,37 @@ footer .word b{color:var(--b)}
 {
 /* MATÉRIAS: a mais nova vai no INÍCIO do array news. A primeira vira o destaque.
    Por dia, pelo menos duas matérias são de rap geek (rap de anime).
-   Campos: t título (caixa baixa), p texto (2 a 4 frases), tag (rap geek | show | evento | anime | números | lançamento),
+   Campos: id endereço da matéria (caixa baixa, com hífens, sem acento, único),
+   t título (caixa baixa), p resumo (2 a 4 frases, aparece no card e abre a matéria),
+   c parágrafos extras da matéria completa (lista, opcional), tag (rap geek | show | evento | anime | números | lançamento),
    pub "DD/MM/AAAA HHh", d data da fonte "DD/MM/AAAA", s fontes [[nome, link]],
-   big (opcional) palavra ou data grande sobre a imagem, img (opcional) arquivo de imagem real do próprio site, nunca gerada por IA. */
+   img link da imagem oficial da fonte (pôster, divulgação), cr crédito da imagem,
+   big (opcional) palavra ou data curta destacada na imagem. Nunca imagem gerada por IA. */
 const news=[
- {t:"one piece: arco de wano dublado chega à netflix com 109 episódios",p:"A Netflix Brasil coloca no catálogo nesta terça, 15 de dezembro, os episódios 892 a 1000 de One Piece, a primeira parte do arco de Wano, com dublagem em português. São 109 episódios, que também dá pra ver com áudio original e legenda. A plataforma não informou o horário em que eles entram no ar.",tag:"anime",pub:"15/12/2026 18h",d:"14/12/2026",big:"wano",s:[["DOL","https://dol.com.br/entretenimento/cinema/971004/one-piece-netflix-lanca-nova-leva-dublada-nesta-terca-feira-15"],["Surgiu","https://surgiu.com.br/2026/12/15/one-piece-wano-dublado-netflix/"]]},
- {t:"evangelion ganha perfil oficial em português no instagram",p:"A franquia abriu uma página oficial em português no Instagram, junto com perfis em inglês, espanhol e coreano. Por enquanto só saíram o post de estreia e o aviso de que os quatro filmes de Rebuild of Evangelion chegam à Netflix na sexta, 18 de dezembro. A expectativa é que o perfil traga as novidades de Next Genesis, o novo anime da Khara com a CloverWorks.",tag:"anime",pub:"15/12/2026 12h",d:"14/12/2026",big:"18.12",s:[["JBox","https://www.jbox.com.br/2026/12/14/evangelion-ganha-perfil-oficial-em-portugues-no-instagram/"]]},
- {t:"geekshow legends junta 7 minutoz, éodan, mhrap e tauz em sp no domingo",p:"O Terra SP recebe no domingo, 20 de dezembro, o GeekShow Legends, com 7 Minutoz, ÉoDan, MHRAP e Tauz no mesmo palco. A casa abre às 15h, o show está previsto pras 17h e a classificação é 16 anos. Os ingressos saem pela Fever, a partir de R$ 100.",tag:"rap geek",pub:"15/12/2026 7h",d:"03/12/2026",big:"20.12",s:[["página do evento no Terra SP","https://terrasp.com/eventos/20-12-geekshow-legends/"],["Viva a Cidade","https://vivaacidadenews.com.br/events/geek-show-legends-terra-sp-dezembro-2026/"]]},
- {t:"geekzada 26.2 em belém é adiado pra março de 2027",p:"O festival ia rolar nos dias 12 e 13 de dezembro no Mangueirinho, com Tauz, MHRAP e ÉoDan na programação. A Aura Entretenimento disse que a procura por ingressos foi grande e que precisa ampliar a estrutura. Dia e local novos ainda não saíram, e os ingressos comprados continuam valendo.",tag:"evento",pub:"15/12/2026 7h",d:"11/12/2026",big:"mar",s:[["Estado do Pará Online","https://estadodoparaonline.com/geekzada-e-adiada-para-marco-de-2027-em-belem"],["DOL","https://dol.com.br/entretenimento/cultura/970310/geekzada-262-espera-reunir-15-mil-pessoas-no-mangueirinho-em-belem"]]},
- {t:"emicida abre o show da crunchyroll na ccxp26 com freestyle de anime",p:"No domingo, 6 de dezembro, o Emicida abriu o Crunchyroll Show no Palco Thunder com um freestyle inspirado em histórias de anime. No mesmo painel, a plataforma mostrou a dublagem brasileira de Kagurabachi, que estreia em abril de 2027.",tag:"anime",pub:"15/12/2026 7h",d:"07/12/2026",s:[["Aurora Cultural","https://auroracultural.com/noticias/eventos/crunchyroll-na-ccxp26-anuncia-estreias-de-2027-e-show-de-emicida/"]]},
- {t:"ccxp27 já tem data: 2 a 5 de dezembro de 2027",p:"A próxima CCXP acontece de 2 a 5 de dezembro de 2027, no São Paulo Expo. O primeiro convidado anunciado é o roteirista Tom Taylor, de histórias da DC Comics. Quem compra o lote especial trava o preço do primeiro lote da CCXP26 e parcela em até 8 vezes sem juros.",tag:"evento",pub:"15/12/2026 7h",d:"06/12/2026",s:[["Omelete","https://www.omelete.com.br/ccxp/ccxp-2027-data-tom-taylor"]]},
- {t:"go game festival 2027 abre venda pra setembro em goiânia",p:"O festival volta nos dias 10, 11 e 12 de setembro de 2027, no Passeio das Águas Shopping. Os ingressos já estão à venda pelo Sympla, de R$ 49,50 a R$ 220 por dia. As atrações musicais ainda não foram definidas.",tag:"evento",pub:"15/12/2026 7h",d:"15/12/2026",s:[["Gazeta Culturismo","https://gazetaculturismo.com.br/go-game-festival-2027-goiania-tera-3-dias-de-cultura-geek-confira-datas-e-ingressos/37041/"]]},
- {t:"wrapped 2026: rap geek fica fora dos rankings do brasil",p:"A retrospectiva do Spotify colocou MC Ryan SP como artista mais ouvido do Brasil em 2026. Nenhum nome grande do rap geek, como 7 Minutoz, Daarui, M4rkim ou anirap, aparece nos rankings brasileiros. O único rap entre os álbuns é Poesia Acústica, da Pineapple StormTv.",tag:"rap geek",pub:"15/12/2026 7h",d:"02/12/2026",big:"2026",s:[["RapDab","https://rapdab.com.br/2026/12/02/spotify-wrapped-2026-artistas-musicas-mais-ouvidos"]]}
+ {id:"one-piece-wano-dublado-netflix",t:"one piece: arco de wano dublado chega à netflix com 109 episódios",p:"A Netflix Brasil coloca no catálogo nesta terça, 15 de dezembro, os episódios 892 a 1000 de One Piece, a primeira parte do arco de Wano, com dublagem em português. São 109 episódios, que também dá pra ver com áudio original e legenda. A plataforma não informou o horário em que eles entram no ar.",
+  c:["Na plataforma, a leva aparece como ONE PIECE: Wano Country. A Netflix anunciou a data no começo de dezembro, no X, com a chamada \"próxima parada: wano\". Os episódios 890 e 891 já tinham ganhado dublagem em 15 de novembro, junto com a leva do Reverie.","Com uns 24 minutos cada, os 109 episódios somam perto de 43 horas. As vozes seguem as mesmas: Carol Valença no Luffy, Glauco Marques no Zoro e Tati Keplmair na Nami.","Ainda faltam 85 episódios dublados de Wano, do 1001 ao 1085. O anime está em pausa no Japão e volta em 2027."],
+  tag:"anime",pub:"15/12/2026 18h",d:"14/12/2026",big:"wano",img:"https://cdn.surgiu.com.br/wp-content/uploads/2026/12/one-piece-luffy-1600.jpg",cr:"Wikimedia Commons, Abzeronow (CC BY 4.0), via Surgiu",s:[["DOL","https://dol.com.br/entretenimento/cinema/971004/one-piece-netflix-lanca-nova-leva-dublada-nesta-terca-feira-15"],["Surgiu","https://surgiu.com.br/2026/12/15/one-piece-wano-dublado-netflix/"]]},
+ {id:"evangelion-perfil-oficial-portugues",t:"evangelion ganha perfil oficial em português no instagram",p:"A franquia abriu uma página oficial em português no Instagram, junto com perfis em inglês, espanhol e coreano. Por enquanto só saíram o post de estreia e o aviso de que os quatro filmes de Rebuild of Evangelion chegam à Netflix na sexta, 18 de dezembro. A expectativa é que o perfil traga as novidades de Next Genesis, o novo anime da Khara com a CloverWorks.",
+  c:["O perfil promete notícias da série, produtos e eventos. Ele chega dois meses depois do perfil oficial brasileiro de Gundam, que estreou no Instagram em 21 de outubro.","Os filmes de Rebuild tinham saído do Prime Video em agosto e agora voltam ao streaming pela Netflix. Next Genesis foi anunciado pra comemorar os 30 anos da franquia."],
+  tag:"anime",pub:"15/12/2026 12h",d:"14/12/2026",big:"18.12",img:"https://www.jbox.com.br/wp/wp-content/uploads/2026/12/evangelion-destacada.jpg",cr:"ilustração oficial de Evangelion, via JBox",s:[["JBox","https://www.jbox.com.br/2026/12/14/evangelion-ganha-perfil-oficial-em-portugues-no-instagram/"]]},
+ {id:"geekshow-legends-terra-sp",t:"geekshow legends junta 7 minutoz, éodan, mhrap e tauz em sp no domingo",p:"O Terra SP recebe no domingo, 20 de dezembro, o GeekShow Legends, com 7 Minutoz, ÉoDan, MHRAP e Tauz no mesmo palco. A casa abre às 15h, o show está previsto pras 17h e a classificação é 16 anos. Os ingressos saem pela Fever, a partir de R$ 100.",
+  c:["É a terceira edição do Geek Show, e a apresentação deve durar 1h20. O Terra SP fica no Campo Grande, na zona sul de São Paulo, e cabe 4 mil pessoas.","Dá pra chegar de ônibus saindo da Estação Jurubatuba, e tem estacionamento ao lado da casa. Não entra quem estiver de camisa de time, chinelo de dedo ou regata masculina."],
+  tag:"rap geek",pub:"15/12/2026 7h",d:"03/12/2026",big:"20.12",img:"https://terrasp.com/wp-content/uploads/2026/11/QUADRADO-GEEKSHOW.jpg.jpeg",cr:"pôster oficial, Terra SP",s:[["página do evento no Terra SP","https://terrasp.com/eventos/20-12-geekshow-legends/"],["Viva a Cidade","https://vivaacidadenews.com.br/events/geek-show-legends-terra-sp-dezembro-2026/"]]},
+ {id:"geekzada-belem-adiada-marco-2027",t:"geekzada 26.2 em belém é adiado pra março de 2027",p:"O festival ia rolar nos dias 12 e 13 de dezembro no Mangueirinho, com Tauz, MHRAP e ÉoDan na programação. A Aura Entretenimento disse que a procura por ingressos foi grande e que precisa ampliar a estrutura. Dia e local novos ainda não saíram, e os ingressos comprados continuam valendo.",
+  c:["Quem explicou o adiamento foi Patric Dias, da Aura Entretenimento, que organiza o festival. A expectativa é passar de 15 mil pessoas.","Além dos rappers, a lista tem os dubladores Manolo Rey, voz do Homem-Aranha de Tobey Maguire e do Sonic, e William Viana, mais Sidney Scaccio, Guaxinim, Bela Tiemiau e Core. Também tem concurso de cosplay, K-pop e games."],
+  tag:"evento",pub:"15/12/2026 7h",d:"11/12/2026",big:"mar",img:"https://estadodoparaonline.com/wp-content/uploads/2026/12/whatsapp-image-2026-12-11-at-17-08-32-corte-1024x576.jpg",cr:"Estado do Pará Online",s:[["Estado do Pará Online","https://estadodoparaonline.com/geekzada-e-adiada-para-marco-de-2027-em-belem"],["DOL","https://dol.com.br/entretenimento/cultura/970310/geekzada-262-espera-reunir-15-mil-pessoas-no-mangueirinho-em-belem"]]},
+ {id:"emicida-crunchyroll-ccxp26",t:"emicida abre o show da crunchyroll na ccxp26 com freestyle de anime",p:"No domingo, 6 de dezembro, o Emicida abriu o Crunchyroll Show no Palco Thunder com um freestyle inspirado em histórias de anime. No mesmo painel, a plataforma mostrou a dublagem brasileira de Kagurabachi, que estreia em abril de 2027.",
+  c:["O painel foi apresentado pela Nyvi Estephan. Depois do show, o público viu os 20 primeiros minutos do episódio 1 de Kagurabachi já dublado, com Robson Kumode na voz de Chihiro Rokuhira.","A Crunchyroll também confirmou pra 2027 a 4ª temporada de SPY x FAMILY, a volta de Gachiakuta e a 2ª temporada de Lord of Mysteries, em janeiro. O filme Witch on the Holy Night, da ufotable, chega aos cinemas brasileiros em 28 de janeiro."],
+  tag:"anime",pub:"15/12/2026 7h",d:"07/12/2026",img:"https://auroracultural.com/wp-content/uploads/2026/12/crunchyroll-na-ccxp26-anuncia-estreias-de-2027-e-show-de-emicida-featured.webp",cr:"Aurora Cultural",s:[["Aurora Cultural","https://auroracultural.com/noticias/eventos/crunchyroll-na-ccxp26-anuncia-estreias-de-2027-e-show-de-emicida/"]]},
+ {id:"ccxp27-data-2-a-5-dezembro",t:"ccxp27 já tem data: 2 a 5 de dezembro de 2027",p:"A próxima CCXP acontece de 2 a 5 de dezembro de 2027, no São Paulo Expo. O primeiro convidado anunciado é o roteirista Tom Taylor, de histórias da DC Comics. Quem compra o lote especial trava o preço do primeiro lote da CCXP26 e parcela em até 8 vezes sem juros.",
+  c:["A venda já está aberta. A edição de 2026 recebeu cerca de 300 mil pessoas em cinco dias de pavilhão."],
+  tag:"evento",pub:"15/12/2026 7h",d:"06/12/2026",big:"2.12",img:"https://cdn.ome.lt/58Uf_q6Kn_2hw7e_8onSOOMFzBs=/1200x630/smart/filters:format(webp)/extras/conteudos/ccxp27_anuncio.jpg",cr:"Omelete",s:[["Omelete","https://www.omelete.com.br/ccxp/ccxp-2027-data-tom-taylor"]]},
+ {id:"go-game-festival-2027-goiania",t:"go game festival 2027 abre venda pra setembro em goiânia",p:"O festival volta nos dias 10, 11 e 12 de setembro de 2027, no Passeio das Águas Shopping. Os ingressos já estão à venda pelo Sympla, de R$ 49,50 a R$ 220 por dia. As atrações musicais ainda não foram definidas.",
+  c:["O passaporte dos três dias vai de R$ 148,50 a R$ 495. Tem meia-entrada, ingresso solidário com 1 kg de alimento e pacote família, e dá pra parcelar em até 12 vezes.","A programação promete campeonatos de e-sports, experiências interativas e encontro com criadores de conteúdo. Convidados, jogos dos campeonatos e premiação ainda não saíram."],
+  tag:"evento",pub:"15/12/2026 7h",d:"15/12/2026",img:"https://cdn.gazetaculturismo.com.br/wp-content/uploads/2026/12/go-game-festival-2027-5.webp",cr:"Gazeta Culturismo",s:[["Gazeta Culturismo","https://gazetaculturismo.com.br/go-game-festival-2027-goiania-tera-3-dias-de-cultura-geek-confira-datas-e-ingressos/37041/"]]},
+ {id:"wrapped-2026-rap-geek-fora",t:"wrapped 2026: rap geek fica fora dos rankings do brasil",p:"A retrospectiva do Spotify colocou MC Ryan SP como artista mais ouvido do Brasil em 2026. Nenhum nome grande do rap geek, como 7 Minutoz, Daarui, M4rkim ou anirap, aparece nos rankings brasileiros. O único rap entre os álbuns é Poesia Acústica, da Pineapple StormTv.",
+  c:["Depois do MC Ryan SP, o top 3 de artistas do Brasil tem Henrique & Juliano e Panda, e nenhum rapper entra no top 10. A música mais ouvida do país foi Eu Te Seguro, ao vivo, do Panda.","No mundo, Bad Bunny lidera com mais de 19,5 bilhões de reproduções. Drake vem em segundo e é o rapper mais bem colocado."],
+  tag:"rap geek",pub:"15/12/2026 7h",d:"02/12/2026",big:"2026",img:"https://www.rapdab.com.br/wp-content/uploads/2026/12/spotify-wrapped-2026-artistas-musicas-mais-ouvidos-1200x675.webp",cr:"card do Wrapped (whitestonebranding), via RapDab",s:[["RapDab","https://rapdab.com.br/2026/12/02/spotify-wrapped-2026-artistas-musicas-mais-ouvidos"]]}
 ];
 /* AGENDA: [data curta, evento, local], em ordem de data */
 const agenda=[
@@ -131,23 +173,34 @@ const agenda=[
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $=id=>document.getElementById(id);
 const src=n=>`<div class="src">fonte: ${(n.s||[]).map(s=>`<a href="${esc(s[1])}">${esc(s[0])}</a>`).join(' e ')}${n.d?', '+esc(n.d):''}</div>`;
-const pic=n=>`<div class="pic">${n.img?`<img class="photo" src="${esc(n.img)}" alt="">`:`<img class="mas" src="mascote.png" alt="">`}${n.big?`<span class="big">${esc(n.big)}</span>`:''}</div>`;
+const pic=n=>`<div class="pic${n.img?'':' noimg'}"><img class="mas" src="mascote.png" alt="">${n.img?`<img class="photo" src="${esc(n.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.classList.add('noimg');this.remove()">`:''}${n.big?`<span class="big">${esc(n.big)}</span>`:''}</div>`;
+const link=n=>'#/'+encodeURIComponent(n.id||'');
+const card=n=>`<a class="card" href="${link(n)}">${pic(n)}<div><span class="tag">${esc(n.tag)}</span> <span class="meta">${esc(n.pub)}</span></div><h3>${esc(n.t)}</h3><p>${esc(n.p)}</p><span class="more">ler matéria →</span></a>`;
 const meses=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
 const d0=new Date();$('hoje').textContent=`${d0.getDate()} de ${meses[d0.getMonth()]} de ${d0.getFullYear()}`;
 $('tape').innerHTML=news.slice(0,6).map(n=>esc(n.t)).join('<i>✦</i>');
 const h=news[0];
-if(h)$('hero').innerHTML=`${pic(h)}<div class="copy"><span class="tag">${esc(h.tag)}</span><h1>${esc(h.t)}</h1><p>${esc(h.p)}</p>${src(h)}<span class="meta">${esc(h.pub)}</span></div>`;
+if(h)$('hero').innerHTML=`<a class="lead" href="${link(h)}">${pic(h)}<div class="copy"><span class="tag">${esc(h.tag)}</span><h1>${esc(h.t)}</h1><p>${esc(h.p)}</p><span class="more">ler matéria →</span><span class="meta">${esc(h.pub)}</span></div></a>`;
 const tags=['tudo',...new Set(news.map(n=>n.tag).filter(Boolean))];
 let sel='tudo';
 function draw(){
  const list=news.slice(1).filter(n=>sel==='tudo'||n.tag===sel);
  $('nfiltro').textContent=sel==='tudo'?'':sel;
- $('grid').innerHTML=list.length?list.map(n=>`<article class="card">${pic(n)}<div><span class="tag">${esc(n.tag)}</span> <span class="meta">${esc(n.pub)}</span></div><h3>${esc(n.t)}</h3><p>${esc(n.p)}</p>${src(n)}</article>`).join(''):'<p class="empty">Nenhuma outra matéria desse assunto por enquanto.</p>';
+ $('grid').innerHTML=list.length?list.map(card).join(''):'<p class="empty">Nenhuma outra matéria desse assunto por enquanto.</p>';
  for(const b of $('filtros').children)b.setAttribute('aria-pressed',b.dataset.t===sel);
 }
 $('filtros').innerHTML=tags.map(t=>`<button type="button" data-t="${esc(t)}">${esc(t)}</button>`).join('');
 $('filtros').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sel=b.dataset.t;draw()});
 draw();
+function route(){
+ const id=decodeURIComponent(location.hash.replace(/^#\/?/,''));
+ const n=id&&news.find(x=>x.id===id);
+ if(!n){document.body.classList.remove('lendo');document.title='geeklhão';return}
+ const rel=news.filter(x=>x!==n&&(x.tag===n.tag)).concat(news.filter(x=>x!==n&&x.tag!==n.tag)).slice(0,3);
+ $('mat').innerHTML=`<a class="back" href="#">← todas as matérias</a><div><span class="tag">${esc(n.tag)}</span> <span class="meta">${esc(n.pub)}</span></div><h1>${esc(n.t)}</h1><figure>${pic(n)}${n.cr?`<figcaption>imagem: ${esc(n.cr)}</figcaption>`:''}</figure><p class="lede">${esc(n.p)}</p><div class="body">${(n.c||[]).map(x=>`<p>${esc(x)}</p>`).join('')}</div>${src(n)}<section class="rel"><h2 class="sec">mais do geeklhão</h2><div class="grid">${rel.map(card).join('')}</div></section>`;
+ document.body.classList.add('lendo');document.title=n.t+' · geeklhão';window.scrollTo(0,0);
+}
+addEventListener('hashchange',route);route();
 $('ag').innerHTML=agenda.map(a=>`<li><span class="d">${esc(a[0])}</span><span>${esc(a[1])}<small>${esc(a[2])}</small></span></li>`).join('');
 const dias={};for(const n of news){const k=String(n.pub||'').split(' ')[0];if(k)dias[k]=(dias[k]||0)+1}
 $('arq').innerHTML=Object.entries(dias).map(([k,v])=>`<li><span>${esc(k)}</span><span>${v} ${v>1?'matérias':'matéria'}</span></li>`).join('');
