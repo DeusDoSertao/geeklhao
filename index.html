@@ -134,7 +134,7 @@ body.lendo #materia{display:block}
    t título (caixa baixa), p resumo (2 a 4 frases, aparece no card e abre a matéria),
    c parágrafos extras da matéria completa (lista, opcional), tag (rap geek | show | evento | anime | números | lançamento),
    pub "DD/MM/AAAA HHh", d data da fonte "DD/MM/AAAA", s fontes [[nome, link]],
-   img link da imagem oficial da fonte (pôster, divulgação), cr crédito da imagem,
+   img link direto da imagem principal da própria matéria da fonte (pôster, divulgação), cr crédito da imagem,
    big (opcional) palavra ou data curta destacada na imagem. Nunca imagem gerada por IA. */
 const news=[
  {id:"one-piece-wano-dublado-netflix",t:"one piece: arco de wano dublado chega à netflix com 109 episódios",p:"A Netflix Brasil coloca no catálogo nesta terça, 15 de dezembro, os episódios 892 a 1000 de One Piece, a primeira parte do arco de Wano, com dublagem em português. São 109 episódios, que também dá pra ver com áudio original e legenda. A plataforma não informou o horário em que eles entram no ar.",
@@ -174,7 +174,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const $=id=>document.getElementById(id);
 const src=n=>`<div class="src">fonte: ${(n.s||[]).map(s=>`<a href="${esc(s[1])}">${esc(s[0])}</a>`).join(' e ')}${n.d?', '+esc(n.d):''}</div>`;
 const pic=n=>`<div class="pic${n.img?'':' noimg'}"><img class="mas" src="mascote.png" alt="">${n.img?`<img class="photo" src="${esc(n.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.classList.add('noimg');this.remove()">`:''}${n.big?`<span class="big">${esc(n.big)}</span>`:''}</div>`;
-const link=n=>'#/'+encodeURIComponent(n.id||'');
+const link=n=>'#'+encodeURIComponent(n.id||'');
 const card=n=>`<a class="card" href="${link(n)}">${pic(n)}<div><span class="tag">${esc(n.tag)}</span> <span class="meta">${esc(n.pub)}</span></div><h3>${esc(n.t)}</h3><p>${esc(n.p)}</p><span class="more">ler matéria →</span></a>`;
 const meses=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
 const d0=new Date();$('hoje').textContent=`${d0.getDate()} de ${meses[d0.getMonth()]} de ${d0.getFullYear()}`;
