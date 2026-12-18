@@ -10,6 +10,7 @@ const style=html.match(/<style>([\s\S]*?)<\/style>/)[1];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const iso=pub=>{const m=String(pub).match(/(\d\d)\/(\d\d)\/(\d{4})(?:\s+(\d{1,2})h)?/);return m?`${m[3]}-${m[2]}-${m[1]}T${String(m[4]||0).padStart(2,'0')}:00:00-03:00`:''};
 const pic=n=>`<div class="pic${n.img?'':' noimg'}"><img class="mas" src="/mascote.png" alt="">${n.img?`<img class="photo" src="${esc(n.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.classList.add('noimg');this.remove()">`:''}${n.big?`<span class="big">${esc(n.big)}</span>`:''}</div>`;
+const body=n=>(n.c||[]).map((x,i)=>`<p>${esc(x)}</p>`+(n.g||[]).filter(g=>g[0]===i).map(g=>`<figure class="gal"><img src="${esc(g[1])}" alt="${esc(g[2])}" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"><figcaption>${esc(g[2])}</figcaption></figure>`).join('')).join('');
 const card=n=>`<a class="card" href="/materia/${esc(n.id)}/">${pic(n)}<div><span class="tag">${esc(n.tag)}</span> <span class="meta">${esc(n.pub)}</span></div><h3>${esc(n.t)}</h3><p>${esc(n.p)}</p><span class="more">ler matéria →</span></a>`;
 const src=n=>`<div class="src">fonte: ${(n.s||[]).map(s=>`<a href="${esc(s[1])}" rel="nofollow noopener">${esc(s[0])}</a>`).join(' e ')}${n.d?', '+esc(n.d):''}</div>`;
 const ids=new Set();
@@ -56,7 +57,7 @@ for(const n of news){
 <h1>${esc(n.t)}</h1>
 <figure>${pic(n)}${n.cr?`<figcaption>imagem: ${esc(n.cr)}</figcaption>`:''}</figure>
 <p class="lede">${esc(n.p)}</p>
-<div class="body">${(n.c||[]).map(x=>`<p>${esc(x)}</p>`).join('')}</div>
+<div class="body">${body(n)}</div>
 ${src(n)}
 <section class="rel"><h2 class="sec">mais do geeklhão</h2><div class="grid">${rel.map(card).join('')}</div></section>
 </article></main>
